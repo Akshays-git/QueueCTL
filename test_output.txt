@@ -1,0 +1,493 @@
+╔════════════════════════════════════════════════════════════════╗
+║ QueueCTL - Complete Feature Test Suite (Updated)               ║
+╚════════════════════════════════════════════════════════════════╝
+
+✓ Database initialized
+✓ Database initialized
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 1: Basic Job Success & Duration Tracking
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Enqueued: 259d9657-b2bc-456c-af60-83c1027fed1c
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 6572bc7d-477b-4ac1-b35e-827bdcc9d758
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Jobs enqueued
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 88578] Started
+[Worker 88578] Processing job 259d9657-b2bc-456c-af60-83c1027fed1c: echo "Job 1 Success"
+[Worker 88578] ✅ Job 259d9657-b2bc-456c-af60-83c1027fed1c completed (0.01s)
+[Worker 88578] Processing job 6572bc7d-477b-4ac1-b35e-827bdcc9d758: echo "Job 2 Success"
+[Worker 88578] ✅ Job 6572bc7d-477b-4ac1-b35e-827bdcc9d758 completed (0.00s)
+
+[Worker 88578] SIGTERM received, shutting down gracefully...
+[Worker 88578] Summary → Processed: 2, Success: 100.0%, Avg Duration: 0.01s
+[Worker 88578] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-3zwxe93u', '/mp-kaf8x8i4', '/mp-z4xi2us0', '/mp-n1nm6nrd', '/mp-aij6k8gd'}
+  warnings.warn(
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 2
+dead         : 0
+────────────────────────────────────────
+Avg Duration : 0.01s
+Success Rate : 100.0%
+Total        : 2
+Active workers: 1 (88578)
+
+✓ Jobs completed with duration tracking
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 2: Timeout Handling
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Enqueued: ef975bb4-49a4-421e-bdce-2481a1b068c4
+  Priority: 0  Timeout: 2s  Retries: 3
+✓ Job enqueued with timeout=2s
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 88714] Started
+[Worker 88714] Processing job ef975bb4-49a4-421e-bdce-2481a1b068c4: sleep 10
+[Worker 88714] ⏳ Job ef975bb4-49a4-421e-bdce-2481a1b068c4 timed out — retrying...
+[Worker 88714] Processing job ef975bb4-49a4-421e-bdce-2481a1b068c4: sleep 10
+[Worker 88714] ⏳ Job ef975bb4-49a4-421e-bdce-2481a1b068c4 timed out — retrying...
+[Worker 88714] Processing job ef975bb4-49a4-421e-bdce-2481a1b068c4: sleep 10
+
+[Worker 88714] SIGTERM received, shutting down gracefully...
+[Worker 88714] ❌ Job ef975bb4-49a4-421e-bdce-2481a1b068c4 failed — scheduling retry
+[Worker 88714] Summary → Processed: 3, Success: 0.0%, Avg Duration: 1.93s
+[Worker 88714] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-oj083mon', '/mp-ajj_9d58', '/mp-_5eosegg', '/mp-99aj_q5u', '/mp-o0wazyqr'}
+  warnings.warn(
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 2
+dead         : 1
+────────────────────────────────────────
+Avg Duration : 0.01s
+Success Rate : 66.7%
+Total        : 3
+Active workers: 1 (88714)
+
+✓ Timeout handled → job retried/moved to DLQ correctly
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 3: Priority Queue
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Database initialized
+Expected order → HIGH → MEDIUM → LOW
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 88976] Started
+[Worker 88976] Processing job dcdce7af-9083-4e96-87a3-d3ba69b4c1b2: echo "HIGH_PRIORITY"
+[Worker 88976] ✅ Job dcdce7af-9083-4e96-87a3-d3ba69b4c1b2 completed (0.01s)
+[Worker 88976] Processing job 4b4776f9-0c15-453b-9918-235181ad61b9: echo "MEDIUM_PRIORITY"
+[Worker 88976] ✅ Job 4b4776f9-0c15-453b-9918-235181ad61b9 completed (0.00s)
+[Worker 88976] Processing job df54b7d2-e626-4330-b50d-dc21eb6ef2e9: echo "LOW_PRIORITY"
+[Worker 88976] ✅ Job df54b7d2-e626-4330-b50d-dc21eb6ef2e9 completed (0.00s)
+
+[Worker 88976] SIGTERM received, shutting down gracefully...
+[Worker 88976] Summary → Processed: 3, Success: 100.0%, Avg Duration: 0.00s
+[Worker 88976] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-u4fsxpb6', '/mp-a4jn2d2t', '/mp-a0jqgih_', '/mp-cb7q47ll', '/mp-7hd82uip'}
+  warnings.warn(
+
++----------+-----------+------------+------------+-----------+------------+
+| ID       | State     |   Priority | Attempts   | Timeout   | Duration   |
++==========+===========+============+============+===========+============+
+| dcdce7af | completed |         10 | 0/3        | 300s      | 0.01s      |
++----------+-----------+------------+------------+-----------+------------+
+| 4b4776f9 | completed |          5 | 0/3        | 300s      | 0.00s      |
++----------+-----------+------------+------------+-----------+------------+
+| df54b7d2 | completed |          0 | 0/3        | 300s      | 0.00s      |
++----------+-----------+------------+------------+-----------+------------+
+
+Total: 3
+
+✓ Priority scheduling OK
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 4: Scheduled Jobs (run_at)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Database initialized
+<string>:1: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+✓ Enqueued: 56e7be6b-5274-46e8-a457-b61025c963b1
+  Priority: 0  Timeout: 300s  Retries: 3
+  Scheduled @ 2025-11-10 08:25:30.704295
+✓ Scheduled @ 2025-11-10T08:25:30.704295
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 89114] Started
+
+[Worker 89114] SIGTERM received, shutting down gracefully...
+[Worker 89114] Summary → Processed: 0, Success: 0.0%, Avg Duration: 0.00s
+[Worker 89114] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-zpgf7j9r', '/mp-u6y_vom_', '/mp-zx75bnh8', '/mp-53h8cdcz', '/mp-8u4xp9j3'}
+  warnings.warn(
+
+Queue Status
+────────────────────────────────────────
+pending      : 1
+processing   : 0
+completed    : 0
+dead         : 0
+────────────────────────────────────────
+Avg Duration : 0.00s
+Success Rate : 0.0%
+Total        : 1
+Active workers: 1 (89114)
+
+✓ Still pending → run_at in future
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 89253] Started
+[Worker 89253] Processing job 56e7be6b-5274-46e8-a457-b61025c963b1: echo "SCHEDULED_JOB"
+[Worker 89253] ✅ Job 56e7be6b-5274-46e8-a457-b61025c963b1 completed (0.00s)
+
+[Worker 89253] SIGTERM received, shutting down gracefully...
+[Worker 89253] Summary → Processed: 1, Success: 100.0%, Avg Duration: 0.00s
+[Worker 89253] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-czpwzxpf', '/mp-8ty_ajla', '/mp-anyhir06', '/mp-tw29_7r9', '/mp-60sl_vbl'}
+  warnings.warn(
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 1
+dead         : 0
+────────────────────────────────────────
+Avg Duration : 0.00s
+Success Rate : 100.0%
+Total        : 1
+Active workers: 1 (89253)
+
+✓ Executed after scheduled time
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 5: Metrics & Statistics
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Database initialized
+✓ Enqueued: 1a68a1c5-195e-4ead-ac1e-fb771c6b49c9
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 50776062-2bde-4cd1-9c57-5d477aab1099
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 0e3a0d9c-6918-466c-ad89-3852dddc6400
+  Priority: 0  Timeout: 300s  Retries: 1
+✓ Jobs: 2 success, 1 fail
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 89373] Started
+[Worker 89373] Processing job 1a68a1c5-195e-4ead-ac1e-fb771c6b49c9: echo "success1"
+[Worker 89373] ✅ Job 1a68a1c5-195e-4ead-ac1e-fb771c6b49c9 completed (0.01s)
+[Worker 89373] Processing job 50776062-2bde-4cd1-9c57-5d477aab1099: echo "success2"
+[Worker 89373] ✅ Job 50776062-2bde-4cd1-9c57-5d477aab1099 completed (0.00s)
+[Worker 89373] Processing job 0e3a0d9c-6918-466c-ad89-3852dddc6400: exit 1
+[Worker 89373] ❌ Job 0e3a0d9c-6918-466c-ad89-3852dddc6400 failed — scheduling retry
+
+[Worker 89373] SIGTERM received, shutting down gracefully...
+[Worker 89373] Summary → Processed: 3, Success: 66.7%, Avg Duration: 0.01s
+[Worker 89373] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-01sgqpbi', '/mp-krs9b1dl', '/mp-vwdstv5q', '/mp-3fzvlg8m', '/mp-503iinp1'}
+  warnings.warn(
+
+QueueMetrics
+──────────────────────────────────────────────────
+Total Processed  : 3
+Successful Jobs  : 2
+Success Rate     : 66.7%
+Avg Exec Time    : 0.01s
+DLQ Count        : 1
+──────────────────────────────────────────────────
+
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 2
+dead         : 1
+────────────────────────────────────────
+Avg Duration : 0.01s
+Success Rate : 66.7%
+Total        : 3
+Active workers: 1 (89373)
+
+✓ Metrics including avg duration + success rate OK
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 6: Security (shell=False enforced)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Database initialized
+✓ Enqueued: 385f08b2-d41a-489b-9010-246e4ea8b419
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: eb4589cc-f6f6-4dda-bcc2-1e1cd644b278
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 278a4535-6ee0-4f22-93c9-c807723a3d11
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Commands enqueued safely
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 89511] Started
+[Worker 89511] Processing job 385f08b2-d41a-489b-9010-246e4ea8b419: echo "hello world"
+[Worker 89511] ✅ Job 385f08b2-d41a-489b-9010-246e4ea8b419 completed (0.01s)
+[Worker 89511] Processing job eb4589cc-f6f6-4dda-bcc2-1e1cd644b278: python -c "print(123)"
+[Worker 89511] ✅ Job eb4589cc-f6f6-4dda-bcc2-1e1cd644b278 completed (0.04s)
+[Worker 89511] Processing job 278a4535-6ee0-4f22-93c9-c807723a3d11: ls -la
+[Worker 89511] ✅ Job 278a4535-6ee0-4f22-93c9-c807723a3d11 completed (0.01s)
+
+[Worker 89511] SIGTERM received, shutting down gracefully...
+[Worker 89511] Summary → Processed: 3, Success: 100.0%, Avg Duration: 0.02s
+[Worker 89511] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-denhu2hd', '/mp-jlabxzvk', '/mp-dsv5yymc', '/mp-4ck7um80', '/mp-ogctfx8n'}
+  warnings.warn(
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 3
+dead         : 0
+────────────────────────────────────────
+Avg Duration : 0.02s
+Success Rate : 100.0%
+Total        : 3
+Active workers: 1 (89511)
+
+✓ shell=False execution successful
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 7: Job Details
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Job not found
+✓ Job details OK
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 8: Retry & DLQ
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Enqueued: 779cb302-fa71-439a-96d4-4b483973f1e7
+  Priority: 0  Timeout: 300s  Retries: 1
+✓ Bad job enqueued
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 89651] Started
+[Worker 89651] Processing job 779cb302-fa71-439a-96d4-4b483973f1e7: exit 1
+[Worker 89651] ❌ Job 779cb302-fa71-439a-96d4-4b483973f1e7 failed — scheduling retry
+
+[Worker 89651] SIGTERM received, shutting down gracefully...
+[Worker 89651] Summary → Processed: 1, Success: 0.0%, Avg Duration: 0.01s
+[Worker 89651] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-o0gw9my0', '/mp-vysnbtqa', '/mp-81g1xchh', '/mp-tii15tl3', '/mp-1u6twz45'}
+  warnings.warn(
+
++----------+------------+-----------+------------+----------------------+
+| ID       |   Attempts | Timeout   | Duration   | Error                |
++==========+============+===========+============+======================+
+| 779cb302 |          1 | 300s      | 0.01s      | Command not found... |
++----------+------------+-----------+------------+----------------------+
+
+Total: 1
+
+✓ DLQ: job present
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 9: DLQ Retry
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Job 779cb302 reset to pending
+✓ DLQ → pending
+
++----------+---------+------------+------------+-----------+------------+
+| ID       | State   |   Priority | Attempts   | Timeout   | Duration   |
++==========+=========+============+============+===========+============+
+| 779cb302 | pending |          0 | 0/1        | 300s      | 0.01s      |
++----------+---------+------------+------------+-----------+------------+
+
+Total: 1
+
+Starting 1 workers...
+Workers running — Ctrl+C to stop
+[Worker 89778] Started
+[Worker 89778] Processing job 779cb302-fa71-439a-96d4-4b483973f1e7: exit 1
+[Worker 89778] ❌ Job 779cb302-fa71-439a-96d4-4b483973f1e7 failed — scheduling retry
+
+[Worker 89778] SIGTERM received, shutting down gracefully...
+[Worker 89778] Summary → Processed: 1, Success: 0.0%, Avg Duration: 0.00s
+[Worker 89778] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-8xz3j5r9', '/mp-0ou3bar1', '/mp-wclmdtpt', '/mp-250pk0xf', '/mp-nee4m7n6'}
+  warnings.warn(
+
++----------+-----------+------------+------------+-----------+------------+
+| ID       | State     |   Priority | Attempts   | Timeout   | Duration   |
++==========+===========+============+============+===========+============+
+| 385f08b2 | completed |          0 | 0/3        | 300s      | 0.01s      |
++----------+-----------+------------+------------+-----------+------------+
+| eb4589cc | completed |          0 | 0/3        | 300s      | 0.04s      |
++----------+-----------+------------+------------+-----------+------------+
+| 278a4535 | completed |          0 | 0/3        | 300s      | 0.01s      |
++----------+-----------+------------+------------+-----------+------------+
+
+Total: 3
+
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 3
+dead         : 1
+────────────────────────────────────────
+Avg Duration : 0.02s
+Success Rate : 75.0%
+Total        : 4
+Active workers: 1 (89778)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 10: Multi-worker Concurrency
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Database initialized
+✓ Enqueued: 8d229868-1296-49b8-ae21-4bbbc0a5d04b
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: b8c7d7e5-154b-430e-8539-f16e9b75359e
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 6a15b328-7b8d-470a-86ff-d48a6557e945
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 2ba587d8-a87c-49eb-b00a-1b4f144434d5
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: faa53b2d-29b7-4db8-aac6-16324f144969
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 6487c675-efd9-4b12-b4aa-0f8d6cc06f12
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: adfebe4c-7e92-4604-befd-be9373c7540f
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 90446022-1b06-468d-9ac4-51885df26e03
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 85683e9a-739c-4002-8862-73e8bcca92e8
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 368a626d-e624-4a88-a951-78ace510a93f
+  Priority: 0  Timeout: 300s  Retries: 3
+Starting 3 workers...
+Workers running — Ctrl+C to stop
+[Worker 89916] Started
+[Worker 89916] Processing job 8d229868-1296-49b8-ae21-4bbbc0a5d04b: echo 'Job 1' && sleep 0.5
+[Worker 89916] ✅ Job 8d229868-1296-49b8-ae21-4bbbc0a5d04b completed (0.00s)
+[Worker 89916] Processing job faa53b2d-29b7-4db8-aac6-16324f144969: echo 'Job 5' && sleep 0.5
+[Worker 89916] ✅ Job faa53b2d-29b7-4db8-aac6-16324f144969 completed (0.01s)
+[Worker 89916] Processing job adfebe4c-7e92-4604-befd-be9373c7540f: echo 'Job 7' && sleep 0.5
+[Worker 89916] ✅ Job adfebe4c-7e92-4604-befd-be9373c7540f completed (0.00s)
+[Worker 89916] Processing job 85683e9a-739c-4002-8862-73e8bcca92e8: echo 'Job 9' && sleep 0.5
+[Worker 89916] ✅ Job 85683e9a-739c-4002-8862-73e8bcca92e8 completed (0.00s)
+
+[Worker 89916] SIGTERM received, shutting down gracefully...
+[Worker 89916] Summary → Processed: 4, Success: 100.0%, Avg Duration: 0.00s
+[Worker 89916] Shutdown complete
+[Worker 89917] Started
+[Worker 89917] Processing job 2ba587d8-a87c-49eb-b00a-1b4f144434d5: echo 'Job 4' && sleep 0.5
+[Worker 89917] ✅ Job 2ba587d8-a87c-49eb-b00a-1b4f144434d5 completed (0.01s)
+
+[Worker 89917] SIGTERM received, shutting down gracefully...
+[Worker 89917] Summary → Processed: 1, Success: 100.0%, Avg Duration: 0.01s
+[Worker 89917] Shutdown complete
+[Worker 89918] Started
+[Worker 89918] Processing job b8c7d7e5-154b-430e-8539-f16e9b75359e: echo 'Job 2' && sleep 0.5
+[Worker 89918] ✅ Job b8c7d7e5-154b-430e-8539-f16e9b75359e completed (0.00s)
+[Worker 89918] Processing job 6a15b328-7b8d-470a-86ff-d48a6557e945: echo 'Job 3' && sleep 0.5
+[Worker 89918] ✅ Job 6a15b328-7b8d-470a-86ff-d48a6557e945 completed (0.01s)
+[Worker 89918] Processing job 6487c675-efd9-4b12-b4aa-0f8d6cc06f12: echo 'Job 6' && sleep 0.5
+[Worker 89918] ✅ Job 6487c675-efd9-4b12-b4aa-0f8d6cc06f12 completed (0.00s)
+[Worker 89918] Processing job 90446022-1b06-468d-9ac4-51885df26e03: echo 'Job 8' && sleep 0.5
+[Worker 89918] ✅ Job 90446022-1b06-468d-9ac4-51885df26e03 completed (0.00s)
+[Worker 89918] Processing job 368a626d-e624-4a88-a951-78ace510a93f: echo 'Job 10' && sleep 0.5
+[Worker 89918] ✅ Job 368a626d-e624-4a88-a951-78ace510a93f completed (0.00s)
+
+[Worker 89918] SIGTERM received, shutting down gracefully...
+[Worker 89918] Summary → Processed: 5, Success: 100.0%, Avg Duration: 0.00s
+[Worker 89918] Shutdown complete
+/opt/homebrew/Cellar/python@3.13/3.13.5/Frameworks/Python.framework/Versions/3.13/lib/python3.13/multiprocessing/resource_tracker.py:301: UserWarning: resource_tracker: There appear to be 5 leaked semaphore objects to clean up at shutdown: {'/mp-69eei4fb', '/mp-29ddlvvb', '/mp-xso_4nb7', '/mp-vwu3ghnb', '/mp-nkw8utkp'}
+  warnings.warn(
+
+Queue Status
+────────────────────────────────────────
+pending      : 0
+processing   : 0
+completed    : 10
+dead         : 0
+────────────────────────────────────────
+Avg Duration : 0.00s
+Success Rate : 100.0%
+Total        : 10
+Active workers: 3 (89916, 89917, 89918)
+
+✓ Multi-worker concurrency OK
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 11: Graceful Shutdown
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Database initialized
+✓ Enqueued: d339d04c-3834-4b8e-a13e-5eed96cf7ffe
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: f61c6ec3-c1f2-4a52-8125-8269c5f427ea
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: f10dc7e6-7e63-46bb-a8ec-25af076adc77
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: b5c7551a-2595-4317-b86a-38dbc9ffd69e
+  Priority: 0  Timeout: 300s  Retries: 3
+✓ Enqueued: 377e90f2-689c-4cb1-9c7d-8f75e2027c6a
+  Priority: 0  Timeout: 300s  Retries: 3
+Starting 2 workers...
+Workers running — Ctrl+C to stop
+Stopping 2 workers...
+[Worker 90166] Started
+[Worker 90166] Processing job f61c6ec3-c1f2-4a52-8125-8269c5f427ea: sleep 3 && echo 'Job 2 done'
+[Worker 90166] ❌ Job f61c6ec3-c1f2-4a52-8125-8269c5f427ea failed — scheduling retry
+[Worker 90166] Processing job b5c7551a-2595-4317-b86a-38dbc9ffd69e: sleep 3 && echo 'Job 4 done'
+[Worker 90166] ❌ Job b5c7551a-2595-4317-b86a-38dbc9ffd69e failed — scheduling retry
+
+[Worker 90166] SIGTERM received, shutting down gracefully...
+[Worker 90166] Summary → Processed: 2, Success: 0.0%, Avg Duration: 0.00s
+[Worker 90166] Shutdown complete
+[Worker 90165] Started
+[Worker 90165] Processing job d339d04c-3834-4b8e-a13e-5eed96cf7ffe: sleep 3 && echo 'Job 1 done'
+[Worker 90165] ❌ Job d339d04c-3834-4b8e-a13e-5eed96cf7ffe failed — scheduling retry
+[Worker 90165] Processing job f10dc7e6-7e63-46bb-a8ec-25af076adc77: sleep 3 && echo 'Job 3 done'
+[Worker 90165] ❌ Job f10dc7e6-7e63-46bb-a8ec-25af076adc77 failed — scheduling retry
+[Worker 90165] Processing job 377e90f2-689c-4cb1-9c7d-8f75e2027c6a: sleep 3 && echo 'Job 5 done'
+[Worker 90165] ❌ Job 377e90f2-689c-4cb1-9c7d-8f75e2027c6a failed — scheduling retry
+
+[Worker 90165] SIGTERM received, shutting down gracefully...
+[Worker 90165] Summary → Processed: 3, Success: 0.0%, Avg Duration: 0.01s
+[Worker 90165] Shutdown complete
+✓ Workers stopped
+
+Queue Status
+────────────────────────────────────────
+pending      : 5
+processing   : 0
+completed    : 0
+dead         : 0
+────────────────────────────────────────
+Avg Duration : 0.00s
+Success Rate : 0.0%
+Total        : 5
+Active workers: 0
+
+✓ Graceful shutdown OK
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TEST 12: Configuration new keys
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+✓ Set default_timeout = 600
+✓ Set default_priority = 1
+default_timeout = 600
+default_priority = 1
+✓ Config OK
+
+╔════════════════════════════════════════════════════════════════╗
+║ ✅ ALL TESTS PASSED!                                           ║
+╚════════════════════════════════════════════════════════════════╝
