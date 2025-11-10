@@ -22,7 +22,7 @@ QueueCTL is a lightweight, dependency-free distributed job queue built on **SQLi
 ### Installation
 
 ```bash
-git clone <your-repo>
+git clone <repo>
 cd queuectl
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
